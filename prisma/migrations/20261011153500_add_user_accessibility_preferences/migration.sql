@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `User` ADD COLUMN `densityMode` VARCHAR(191) NOT NULL DEFAULT 'COMFORTABLE',
+    ADD COLUMN `dyslexicFont` BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN `highContrast` BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN `reducedMotion` BOOLEAN NOT NULL DEFAULT false;

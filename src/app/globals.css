@@ -1,0 +1,421 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface-base: #f8fafc;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-hover: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-default: rgba(15, 23, 42, 0.12);
+  --border-accent: rgba(79, 70, 229, 0.3);
+}
+
+.dark {
+  --background: #020617;
+  --foreground: #f8fafc;
+  --surface-base: #090a0f;
+  --surface-raised: #12141d;
+  --surface-overlay: #181b26;
+  --surface-hover: #222634;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-accent: rgba(99, 102, 241, 0.4);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Accessibility Custom Variants */
+@custom-variant high-contrast (&:where([data-contrast="high"], [data-contrast="high"] *));
+@custom-variant compact (&:where([data-density="compact"], [data-density="compact"] *));
+@custom-variant dyslexic (&:where([data-font="dyslexic"], [data-font="dyslexic"] *));
+@custom-variant reduced-motion (&:where([data-motion="reduced"], [data-motion="reduced"] *));
+
+/* ========================================================
+   HIGH CONTRAST MODE (WCAG 2.2 AAA >= 7:1)
+   ======================================================== */
+
+/* 1. Global Tokens */
+html[data-contrast="high"]:not(.dark),
+html.high-contrast:not(.dark) {
+  --background: #ffffff;
+  --foreground: #000000;
+  --surface-base: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-hover: #f4f4f5;
+  --border-subtle: #000000;
+  --border-default: #000000;
+  --border-accent: #000000;
+}
+
+html[data-contrast="high"].dark,
+html[data-contrast="high"] .dark,
+html.high-contrast.dark,
+html.high-contrast .dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --surface-base: #000000;
+  --surface-raised: #000000;
+  --surface-overlay: #080808;
+  --surface-hover: #141414;
+  --border-subtle: #ffffff;
+  --border-default: #ffffff;
+  --border-accent: #facc15;
+}
+
+/* 2. Page & Background Surfaces */
+html[data-contrast="high"].dark,
+html[data-contrast="high"].dark body,
+html[data-contrast="high"].dark header,
+html[data-contrast="high"].dark aside,
+html[data-contrast="high"].dark main,
+html.high-contrast.dark,
+html.high-contrast.dark body,
+html.high-contrast.dark header,
+html.high-contrast.dark aside,
+html.high-contrast.dark main {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-contrast="high"]:not(.dark),
+html[data-contrast="high"]:not(.dark) body,
+html[data-contrast="high"]:not(.dark) header,
+html[data-contrast="high"]:not(.dark) aside,
+html[data-contrast="high"]:not(.dark) main,
+html.high-contrast:not(.dark),
+html.high-contrast:not(.dark) body,
+html.high-contrast:not(.dark) header,
+html.high-contrast:not(.dark) aside,
+html.high-contrast:not(.dark) main {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+/* 3. Cards, Containers, and Modals */
+html[data-contrast="high"].dark .card-container,
+html[data-contrast="high"].dark .task-card,
+html[data-contrast="high"].dark [data-card="true"],
+html[data-contrast="high"].dark [data-task-card="true"],
+html[data-contrast="high"].dark [data-testid="task-card"],
+html[data-contrast="high"].dark [data-testid="mobile-task-card"],
+html[data-contrast="high"].dark [class*="bg-slate-900"],
+html[data-contrast="high"].dark [class*="bg-slate-950"],
+html[data-contrast="high"].dark [class*="bg-white"],
+html.high-contrast.dark .card-container,
+html.high-contrast.dark .task-card,
+html.high-contrast.dark [data-card="true"],
+html.high-contrast.dark [data-task-card="true"],
+html.high-contrast.dark [data-testid="task-card"],
+html.high-contrast.dark [data-testid="mobile-task-card"] {
+  background-color: #050505 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  border-width: 2px !important;
+}
+
+html[data-contrast="high"]:not(.dark) .card-container,
+html[data-contrast="high"]:not(.dark) .task-card,
+html[data-contrast="high"]:not(.dark) [data-card="true"],
+html[data-contrast="high"]:not(.dark) [data-task-card="true"],
+html[data-contrast="high"]:not(.dark) [data-testid="task-card"],
+html[data-contrast="high"]:not(.dark) [data-testid="mobile-task-card"],
+html[data-contrast="high"]:not(.dark) [class*="bg-slate-50"],
+html[data-contrast="high"]:not(.dark) [class*="bg-slate-100"],
+html.high-contrast:not(.dark) .card-container,
+html.high-contrast:not(.dark) .task-card,
+html.high-contrast:not(.dark) [data-card="true"],
+html.high-contrast:not(.dark) [data-task-card="true"],
+html.high-contrast:not(.dark) [data-testid="task-card"],
+html.high-contrast:not(.dark) [data-testid="mobile-task-card"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+  border-width: 2px !important;
+}
+
+/* 4. Solid High-Contrast Borders (2px solid) */
+html[data-contrast="high"].dark .border,
+html[data-contrast="high"].dark .border-t,
+html[data-contrast="high"].dark .border-b,
+html[data-contrast="high"].dark .border-l,
+html[data-contrast="high"].dark .border-r,
+html[data-contrast="high"].dark [class*="border-slate-"],
+html[data-contrast="high"].dark [class*="border-indigo-"],
+html[data-contrast="high"].dark [class*="border-gray-"],
+html.high-contrast.dark .border,
+html.high-contrast.dark [class*="border-slate-"] {
+  border-color: #ffffff !important;
+  border-width: 2px !important;
+}
+
+html[data-contrast="high"]:not(.dark) .border,
+html[data-contrast="high"]:not(.dark) .border-t,
+html[data-contrast="high"]:not(.dark) .border-b,
+html[data-contrast="high"]:not(.dark) .border-l,
+html[data-contrast="high"]:not(.dark) .border-r,
+html[data-contrast="high"]:not(.dark) [class*="border-slate-"],
+html[data-contrast="high"]:not(.dark) [class*="border-indigo-"],
+html[data-contrast="high"]:not(.dark) [class*="border-gray-"],
+html.high-contrast:not(.dark) .border,
+html.high-contrast:not(.dark) [class*="border-slate-"] {
+  border-color: #000000 !important;
+  border-width: 2px !important;
+}
+
+/* 5. Elevate Muted Secondary Text to High-Contrast AAA */
+html[data-contrast="high"].dark [class*="text-slate-400"],
+html[data-contrast="high"].dark [class*="text-slate-500"],
+html[data-contrast="high"].dark [class*="text-slate-600"],
+html.high-contrast.dark [class*="text-slate-400"],
+html.high-contrast.dark [class*="text-slate-500"] {
+  color: #f4f4f5 !important;
+}
+
+html[data-contrast="high"]:not(.dark) [class*="text-slate-400"],
+html[data-contrast="high"]:not(.dark) [class*="text-slate-500"],
+html[data-contrast="high"]:not(.dark) [class*="text-slate-600"],
+html.high-contrast:not(.dark) [class*="text-slate-400"],
+html.high-contrast:not(.dark) [class*="text-slate-500"] {
+  color: #09090b !important;
+}
+
+/* 6. Form Inputs & Selects */
+html[data-contrast="high"].dark input,
+html[data-contrast="high"].dark select,
+html[data-contrast="high"].dark textarea,
+html.high-contrast.dark input,
+html.high-contrast.dark select,
+html.high-contrast.dark textarea {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-contrast="high"]:not(.dark) input,
+html[data-contrast="high"]:not(.dark) select,
+html[data-contrast="high"]:not(.dark) textarea,
+html.high-contrast:not(.dark) input,
+html.high-contrast:not(.dark) select,
+html.high-contrast:not(.dark) textarea {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* 7. Badges & Tags */
+html[data-contrast="high"].dark [data-testid$="-badge"],
+html[data-contrast="high"].dark span.inline-flex.rounded-md.border,
+html.high-contrast.dark [data-testid$="-badge"],
+html.high-contrast.dark span.inline-flex.rounded-md.border {
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+  background-color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+html[data-contrast="high"]:not(.dark) [data-testid$="-badge"],
+html[data-contrast="high"]:not(.dark) span.inline-flex.rounded-md.border,
+html.high-contrast:not(.dark) [data-testid$="-badge"],
+html.high-contrast:not(.dark) span.inline-flex.rounded-md.border {
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* 8. Disables semi-transparent overlays, blurs, and shadows */
+html[data-contrast="high"],
+html[data-contrast="high"] *,
+html.high-contrast,
+html.high-contrast * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* 9. High-Visibility Focus Indicators */
+html[data-contrast="high"].dark button:focus-visible,
+html[data-contrast="high"].dark a:focus-visible,
+html[data-contrast="high"].dark input:focus-visible,
+html[data-contrast="high"].dark select:focus-visible,
+html[data-contrast="high"].dark textarea:focus-visible,
+html.high-contrast.dark button:focus-visible,
+html.high-contrast.dark a:focus-visible,
+html.high-contrast.dark input:focus-visible,
+html.high-contrast.dark select:focus-visible,
+html.high-contrast.dark textarea:focus-visible {
+  outline: 3px solid #facc15 !important;
+  outline-offset: 3px !important;
+}
+
+html[data-contrast="high"]:not(.dark) button:focus-visible,
+html[data-contrast="high"]:not(.dark) a:focus-visible,
+html[data-contrast="high"]:not(.dark) input:focus-visible,
+html[data-contrast="high"]:not(.dark) select:focus-visible,
+html[data-contrast="high"]:not(.dark) textarea:focus-visible,
+html.high-contrast:not(.dark) button:focus-visible,
+html.high-contrast:not(.dark) a:focus-visible,
+html.high-contrast:not(.dark) input:focus-visible,
+html.high-contrast:not(.dark) select:focus-visible,
+html.high-contrast:not(.dark) textarea:focus-visible {
+  outline: 3px solid #000000 !important;
+  outline-offset: 3px !important;
+}
+
+/* Compact Density Mode */
+html[data-density="compact"] {
+  --density-row-py: 0.25rem;
+  --density-table-px: 0.5rem;
+}
+
+/* 1. Data Tables & Cells */
+html[data-density="compact"] table th,
+html[data-density="compact"] table td {
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.25rem !important;
+}
+
+html[data-density="compact"] table thead th {
+  padding-top: 0.375rem !important;
+  padding-bottom: 0.375rem !important;
+  font-size: 0.6875rem !important;
+}
+
+/* 2. Task Cards & List Items (Desktop & Mobile) */
+html[data-density="compact"] .task-card,
+html[data-density="compact"] [data-task-card],
+html[data-density="compact"] [data-testid="task-card"],
+html[data-density="compact"] [data-testid="mobile-task-card"] {
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 0.75rem !important;
+  margin-bottom: 0.375rem !important;
+}
+
+html[data-density="compact"] .task-card h4,
+html[data-density="compact"] [data-task-card] h4,
+html[data-density="compact"] [data-testid="task-card"] h4,
+html[data-density="compact"] [data-testid="mobile-task-card"] a {
+  font-size: 0.8125rem !important;
+  line-height: 1.15rem !important;
+}
+
+html[data-density="compact"] .task-card p,
+html[data-density="compact"] [data-task-card] p,
+html[data-density="compact"] [data-testid="task-card"] p {
+  margin-top: 0.25rem !important;
+  font-size: 0.75rem !important;
+  line-height: 1rem !important;
+}
+
+html[data-density="compact"] .task-card .task-footer,
+html[data-density="compact"] [data-task-card] .task-footer,
+html[data-density="compact"] [data-testid="task-card"] .task-footer {
+  margin-top: 0.375rem !important;
+  padding-top: 0.375rem !important;
+}
+
+/* 3. General Cards Across Dashboard, Team, Reports, Profile */
+html[data-density="compact"] .card-container,
+html[data-density="compact"] [data-card="true"],
+html[data-density="compact"] .rounded-2xl.border.p-6,
+html[data-density="compact"] .rounded-2xl.border.p-5 {
+  padding: 0.75rem 1rem !important;
+  border-radius: 0.875rem !important;
+}
+
+html[data-density="compact"] .card-header,
+html[data-density="compact"] [data-card="true"] .card-header {
+  padding-bottom: 0.375rem !important;
+  margin-bottom: 0.375rem !important;
+}
+
+/* 4. Kanban Columns & Vertical Lists Spacing */
+html[data-density="compact"] [data-testid="kanban-column"] > div.space-y-3,
+html[data-density="compact"] .kanban-column-tasks,
+html[data-density="compact"] [data-testid="mobile-task-card-list"] .space-y-3 {
+  gap: 0.375rem !important;
+}
+
+html[data-density="compact"] .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.375rem !important;
+}
+
+html[data-density="compact"] .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.5rem !important;
+}
+
+html[data-density="compact"] .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.75rem !important;
+}
+
+/* 5. Badges & Tags */
+html[data-density="compact"] span.inline-flex.rounded-md.border,
+html[data-density="compact"] [data-testid$="-badge"] {
+  padding-top: 0.0625rem !important;
+  padding-bottom: 0.0625rem !important;
+  padding-left: 0.375rem !important;
+  padding-right: 0.375rem !important;
+  font-size: 0.6875rem !important;
+  line-height: 0.875rem !important;
+}
+
+/* 6. Form Inputs & Buttons */
+html[data-density="compact"] input.rounded-xl,
+html[data-density="compact"] select.rounded-xl {
+  padding-top: 0.375rem !important;
+  padding-bottom: 0.375rem !important;
+  font-size: 0.8125rem !important;
+}
+
+html[data-density="compact"] button.rounded-xl.px-4.py-2 {
+  padding-top: 0.375rem !important;
+  padding-bottom: 0.375rem !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  font-size: 0.8125rem !important;
+}
+
+/* Dyslexia-Friendly Typography */
+html[data-font="dyslexic"],
+html[data-font="dyslexic"] body,
+html[data-font="dyslexic"] input,
+html[data-font="dyslexic"] button,
+html[data-font="dyslexic"] select,
+html[data-font="dyslexic"] textarea {
+  font-family: 'Atkinson Hyperlegible', 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0.04em !important;
+  word-spacing: 0.08em !important;
+}
+
+/* Reduced Motion Mode */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+

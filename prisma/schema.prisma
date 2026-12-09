@@ -1,0 +1,364 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model SuperAdmin {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  name         String
+  profileImage String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Company {
+  id                  String     @id @default(uuid())
+  name                String     @unique
+  logoData            String?    @db.LongText
+  defaultLunchMinutes Int        @default(60)
+  isLunchPaid         Boolean    @default(true)
+  skillsEnabled       Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  users               User[]
+  memberships         CompanyMember[]
+  teams               Team[]
+  sites               Site[]
+  categories          Category[]
+  processes           Process[]
+  tasks               Task[]
+  skills              Skill[]
+  notifications       Notification[]
+}
+
+model Site {
+  id         String     @id @default(uuid())
+  name       String
+  companyId  String
+  company    Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  users      User[]
+  teams      Team[]
+  categories Category[]
+  processes  Process[]
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String
+  name          String
+  profileImage  String?
+  role          String         // SUPER_ADMIN, COMPANY_ADMIN, MANAGER, USER
+  companyId     String
+  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  siteId        String
+  site          Site           @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  reportsToId   String?
+  reportsTo     User?          @relation("UserReportsTo", fields: [reportsToId], references: [id])
+  subordinates  User[]         @relation("UserReportsTo")
+  shiftStart    String         // e.g. "09:00"
+  shiftEnd      String         // e.g. "17:00"
+  lunchMinutes  Int            @default(60)
+  workingDays   String         // JSON string
+  hoursPerWeek  Float
+  theme         String         @default("dark")
+  densityMode   String         @default("COMFORTABLE") // COMFORTABLE, COMPACT
+  highContrast  Boolean        @default(false)
+  dyslexicFont  Boolean        @default(false)
+  reducedMotion Boolean        @default(false)
+  isAuthorised  Boolean        @default(true)
+  canMarkConfidential Boolean  @default(false)
+  canReallocateTasks  Boolean  @default(false)
+  leaveStart    DateTime?
+  leaveEnd      DateTime?
+  leaveReason   String?
+  calendarFeedToken String?    @unique
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  teams         TeamMember[]
+  memberships   CompanyMember[]
+  tasksAssigned Task[]         @relation("TaskAssignee")
+  tasksCreated  Task[]         @relation("TaskCreator")
+  comments      TaskComment[]
+  attachments   TaskAttachment[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  teamMessages  TeamMessage[]
+  tasksNotified Task[]         @relation("TaskNotifyUser")
+  taskCollaborations TaskCollaborator[] @relation("TaskCollaboratorUser")
+  skills        UserSkill[]
+
+  @@unique([email, companyId])
+  @@index([email])
+  @@index([companyId])
+}
+
+model CompanyMember {
+  id           String   @id @default(uuid())
+  userId       String
+  companyId    String
+  role                String   @default("USER") // COMPANY_ADMIN, MANAGER, USER
+  isAuthorised        Boolean  @default(true)
+  canMarkConfidential Boolean  @default(false)
+  canReallocateTasks  Boolean  @default(false)
+  shiftStart   String   @default("09:00")
+  shiftEnd     String   @default("17:00")
+  lunchMinutes Int      @default(60)
+  workingDays  String   @default("[\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\"]")
+  hoursPerWeek Float    @default(40)
+  leaveStart   DateTime?
+  leaveEnd     DateTime?
+  leaveReason  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+}
+
+model Team {
+  id        String       @id @default(uuid())
+  name      String
+  icon      String?      @default("users")
+  companyId String
+  company   Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  siteId    String
+  site      Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  members   TeamMember[]
+  tasks     Task[]
+  messages  TeamMessage[]
+}
+
+model TeamMember {
+  userId   String
+  teamId   String
+  isLeader Boolean @default(false)
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team     Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  @@id([userId, teamId])
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  tasks     Task[]
+}
+
+model Process {
+  id        String   @id @default(uuid())
+  name      String
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  tasks     Task[]
+}
+
+model Task {
+  id                  String           @id @default(uuid())
+  title               String
+  description         String?          @db.Text
+  status              String           // NOT_STARTED, IN_PROGRESS, COMPLETE, SUPPORT_REQUIRED
+  priority            String           // LOW, MEDIUM, HIGH, URGENT
+  estimatedHours      Float            @default(0.5)
+  dueDate             DateTime
+  companyId           String
+  company             Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignedToId        String?
+  assignedTo          User?            @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById         String
+  createdBy           User             @relation("TaskCreator", fields: [createdById], references: [id])
+  teamId              String
+  team                Team             @relation(fields: [teamId], references: [id])
+  categoryId          String?
+  category            Category?        @relation(fields: [categoryId], references: [id])
+  processId           String?
+  process             Process?         @relation(fields: [processId], references: [id])
+  isRecurring         Boolean
+  recurrencePattern   String           // NONE, DAILY_MF, DAILY_SS, WEEKLY, MONTHLY
+  recurringTemplateId String?
+  recurringTemplate   Task?            @relation("TaskRecurrence", fields: [recurringTemplateId], references: [id])
+  recurringInstances  Task[]           @relation("TaskRecurrence")
+  notifyUserId        String?
+  notifyUser          User?            @relation("TaskNotifyUser", fields: [notifyUserId], references: [id], onDelete: SetNull)
+  isConfidential      Boolean          @default(false)
+  originalDueDate     DateTime?
+  isRollover          Boolean          @default(false)
+  completedAt         DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  comments            TaskComment[]
+  attachments         TaskAttachment[]
+  auditLogs           AuditLog[]
+  blockedBy           TaskDependency[] @relation("TaskBlockedBy")
+  blocking            TaskDependency[] @relation("TaskBlocking")
+  collaborators       TaskCollaborator[]
+  requiredSkills      TaskSkill[]
+}
+
+model TaskComment {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model TaskAttachment {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  fileName  String
+  fileUrl   String   @db.Text
+  fileType  String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  details   String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId     String?
+  company       Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  type          String
+  message       String   @db.Text
+  isRead        Boolean  @default(false)
+  relatedTaskId String?
+  relatedTeamId String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, companyId])
+}
+
+model TeamMessage {
+  id        String   @id @default(uuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teamId, createdAt])
+}
+
+model TaskDependency {
+  id          String   @id @default(uuid())
+  taskId      String
+  task        Task     @relation("TaskBlockedBy", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnId String
+  dependsOn   Task     @relation("TaskBlocking", fields: [dependsOnId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([taskId, dependsOnId])
+  @@index([taskId])
+  @@index([dependsOnId])
+}
+
+model TaskCollaborator {
+  id          String    @id @default(uuid())
+  taskId      String
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation("TaskCollaboratorUser", fields: [userId], references: [id], onDelete: Cascade)
+  status      String    @default("NOT_STARTED") // NOT_STARTED, IN_PROGRESS, COMPLETE, SUPPORT_REQUIRED, WAITING
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([taskId, userId])
+  @@index([taskId])
+  @@index([userId])
+}
+
+model Skill {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  icon        String?     @default("award")
+  companyId   String
+  company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  users       UserSkill[]
+  tasks       TaskSkill[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+}
+
+model UserSkill {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId   String
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, skillId])
+  @@index([userId])
+  @@index([skillId])
+}
+
+model TaskSkill {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  skillId   String
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, skillId])
+  @@index([taskId])
+  @@index([skillId])
+}
+
+model PlatformSetting {
+  key       String   @id
+  value     String   @db.LongText
+  updatedAt DateTime @updatedAt
+}
+
+
